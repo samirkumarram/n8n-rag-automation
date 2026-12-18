@@ -29,6 +29,15 @@
       "parameters": {
         "method": "POST",
         "url": "http://172.19.0.1:8000/ask",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-Request-ID",
+              "value": "={{ $execution.id }}"
+            }
+          ]
+        },
         "sendBody": true,
         "specifyBody": "json",
         "jsonBody": "={\n  \"question\": \"{{ $json.body.message }}\"\n}",
@@ -179,7 +188,7 @@
     "callerPolicy": "workflowsFromSameOwner",
     "availableInMCP": false
   },
-  "versionId": "721dd56c-641f-4546-a28c-ec86b756922e",
+  "versionId": "55f22ac5-e8b6-45d3-976a-10dd70c98980",
   "meta": {
     "templateCredsSetupCompleted": true,
     "instanceId": "a7cf23e52fe465be6e1bcb45db8b91db5643049c3d35dc08dc003a64e39339c8"
