@@ -1,0 +1,205 @@
+{
+  "name": "RAG Error Handler",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "40558830-1742-4f95-94b4-e26f049b8ee2",
+      "name": "Error Trigger"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "18fa596a-08c2-492f-baa8-cd1a6e025fdf",
+              "name": "=workflow_name",
+              "value": "={{ $json.workflow.name }}",
+              "type": "string"
+            },
+            {
+              "id": "7b8c6886-3aff-46e1-ad13-b75e6471e7f2",
+              "name": "=execution_id",
+              "value": "={{ $json.execution.id }}",
+              "type": "string"
+            },
+            {
+              "id": "40e57ecb-bde4-4b47-aedc-5b18d17da330",
+              "name": "=error_message",
+              "value": "={{ $json.execution.error.message }}",
+              "type": "string"
+            },
+            {
+              "id": "aa24024e-c42c-4cd7-8f2e-9d003b63d130",
+              "name": "=last_node",
+              "value": "={{ $json.execution.lastNodeExecuted }}",
+              "type": "string"
+            },
+            {
+              "id": "031063ab-2424-4599-8231-58b5c5de4758",
+              "name": "=execution_url",
+              "value": "={{ $json.execution.url }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        224,
+        0
+      ],
+      "id": "106883d2-de04-4172-af4a-6e1f6ec5146e",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const errorLog = {\n  timestamp: new Date().toISOString(),\n  workflow_name: $json.workflow_name,\n  execution_id: $json.execution_id,\n  error_message: $json.error_message,\n  last_node: $json.last_node,\n  execution_url: $json.execution_url,\n};\n\nreturn {\n  json: {\n    ...errorLog,\n    error_log: JSON.stringify(errorLog) + '\\n',\n  },\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        448,
+        0
+      ],
+      "id": "12e9c9ef-3eda-4cde-ad5a-dba81bc8f7ef",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "operation": "write",
+        "fileName": "/home/node/error-logs/error-log.jsonl",
+        "options": {
+          "append": true
+        }
+      },
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1.1,
+      "position": [
+        896,
+        0
+      ],
+      "id": "ca187efa-0ff8-4374-a301-72543fca3f08",
+      "name": "Read/Write Files from Disk"
+    },
+    {
+      "parameters": {
+        "operation": "toText",
+        "sourceProperty": "=error_log",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.convertToFile",
+      "typeVersion": 1.2,
+      "position": [
+        672,
+        0
+      ],
+      "id": "a7f91750-e2e1-4813-b6e6-00af4041c0b5",
+      "name": "Convert to File"
+    },
+    {
+      "parameters": {
+        "fromEmail": "samirram522@gmail.com",
+        "toEmail": "samirram522@gmail.com",
+        "subject": "=n8n Error: {{ $('Code in JavaScript').item.json.workflow_name }}",
+        "emailFormat": "text",
+        "text": "=Workflow: {{ $('Code in JavaScript').item.json.workflow_name }}\nExecution ID: {{ $('Code in JavaScript').item.json.execution_id }}\nError: {{ $('Code in JavaScript').item.json.error_message }}\nFailed Node: {{ $('Code in JavaScript').item.json.last_node }}\nExecution URL: {{ $('Code in JavaScript').item.json.execution_url }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        1120,
+        0
+      ],
+      "id": "ed0c4647-0eeb-419e-b04e-3cd734e19b69",
+      "name": "Send an Email",
+      "webhookId": "9c1ba5df-c612-4741-bb88-e2bb31851e39",
+      "credentials": {
+        "smtp": {
+          "id": "pzcmC8ZexXSm7ZBN",
+          "name": "SMTP account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Error Trigger": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "Convert to File",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Convert to File": {
+      "main": [
+        [
+          {
+            "node": "Read/Write Files from Disk",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read/Write Files from Disk": {
+      "main": [
+        [
+          {
+            "node": "Send an Email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "af5ae0dd-e019-456b-8b5c-eff04b09d135",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "a7cf23e52fe465be6e1bcb45db8b91db5643049c3d35dc08dc003a64e39339c8"
+  },
+  "nodeGroups": [],
+  "id": "vRtlLve3GNqHWemj",
+  "tags": []
+}

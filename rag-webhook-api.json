@@ -1,0 +1,190 @@
+{
+  "name": "RAG webhook workflow",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "rag/ask",
+        "authentication": "headerAuth",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.3,
+      "position": [
+        0,
+        0
+      ],
+      "id": "a67bc9a7-b64a-4f96-b839-24832ab626a3",
+      "name": "Webhook",
+      "webhookId": "7401ca61-3acb-4c04-852b-b5a6025d72f1",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "qOusVephzBfkohqY",
+          "name": "Header Auth account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://172.19.0.1:8000/ask",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"question\": \"{{ $json.body.message }}\"\n}",
+        "options": {
+          "timeout": 600000
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        448,
+        -112
+      ],
+      "id": "fad44b1c-f873-407c-abec-ef381509b320",
+      "name": "HTTP Request",
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 5000
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ $json }}",
+        "options": {
+          "responseCode": 200
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        656,
+        -112
+      ],
+      "id": "4e57716e-ed93-4e96-b9e9-0de1313bbe60",
+      "name": "Respond to Webhook(Success)"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "{\n  \"success\": false,\n  \"error\": \"Invalid request\",\n  \"message\": \"User and message are required. Message must be a non-empty string of at most 2000 characters.\"\n}",
+        "options": {
+          "responseCode": 400
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        656,
+        80
+      ],
+      "id": "6222820e-ef25-4554-b39b-19d18e821730",
+      "name": "Respond to Webhook(Validation error)"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "1a4c4c7a-e7d6-4452-8469-bae538042331",
+              "leftValue": "={{ typeof $json.body.user === 'string' && $json.body.user.trim().length > 0 }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "0196cbcf-1f09-4c14-a8a3-1f32e9648c7d",
+              "leftValue": "={{ typeof $json.body.message === 'string' && $json.body.message.trim().length > 0 && $json.body.message.length <= 2000 }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        224,
+        -16
+      ],
+      "id": "8a5ff395-6199-48d2-94d3-a1b8c2f90ce8",
+      "name": "If"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook(Success)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond to Webhook(Validation error)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "timeSavedMode": "fixed",
+    "errorWorkflow": "vRtlLve3GNqHWemj",
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": false
+  },
+  "versionId": "721dd56c-641f-4546-a28c-ec86b756922e",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "a7cf23e52fe465be6e1bcb45db8b91db5643049c3d35dc08dc003a64e39339c8"
+  },
+  "nodeGroups": [],
+  "id": "BVK3MZzQ5sOUMGTC",
+  "tags": []
+}
