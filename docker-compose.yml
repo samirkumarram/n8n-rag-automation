@@ -37,6 +37,9 @@ services:
       # Encrypts the credentials n8n stores. BACK IT UP: if you lose it, saved credentials are unreadable.
       N8N_ENCRYPTION_KEY: ${N8N_ENCRYPTION_KEY}
       N8N_RESTRICT_FILE_ACCESS_TO: /home/node/error-logs
+      EXECUTIONS_DATA_PRUNE: "true"
+      EXECUTIONS_DATA_MAX_AGE: "168"
+      EXECUTIONS_DATA_PRUNE_MAX_COUNT: "10000"
     volumes:
       # The official page keeps the .n8n folder even with PostgreSQL: it holds keys and other data.
       - n8n_data:/home/node/.n8n
